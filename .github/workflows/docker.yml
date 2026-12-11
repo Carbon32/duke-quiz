@@ -1,4 +1,4 @@
-name: Test, seed, and publish Docker image
+name: Test and publish Docker image
 
 on:
   push:
@@ -49,20 +49,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '25'
-          cache: maven
-
-      - name: Seed configured database before Docker build
-        run: bash ./seed.sh
-        env:
-          SPRING_DATASOURCE_URL: ${{ secrets.QUIZ_SEED_DATASOURCE_URL }}
-          SPRING_DATASOURCE_USERNAME: ${{ secrets.QUIZ_SEED_DATASOURCE_USERNAME }}
-          SPRING_DATASOURCE_PASSWORD: ${{ secrets.QUIZ_SEED_DATASOURCE_PASSWORD }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3

@@ -6,29 +6,32 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.stream.Stream;
 
-import org.springframework.boot.SpringApplication;
-import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Component;
 
 import tools.jackson.core.type.TypeReference;
 
-import com.carbon.quiz.QuizApplication;
 import com.carbon.quiz.model.Question;
 import com.carbon.quiz.repository.QuestionRepository;
 
 import tools.jackson.databind.ObjectMapper;
 
-// A cheap script to load the questions if available in JSON form
+@Component
+@ConditionalOnProperty(name = "app.seed-on-startup", havingValue = "true")
+public class ImportQuestions implements ApplicationRunner {
+    private final QuestionRepository questionRepository;
+    private final ObjectMapper mapper = new ObjectMapper();
 
-public class ImportQuestions {
-    public static void main(String[] args) {
-        System.out.println("Loading questions from JSON files, make sure your questions are in the /question folder.");
-        ConfigurableApplicationContext context = SpringApplication.run(QuizApplication.class, args);
-        QuestionRepository questionRepository = context.getBean(QuestionRepository.class);
+    public ImportQuestions(QuestionRepository questionRepository) {
+        this.questionRepository = questionRepository;
+    }
 
-        ObjectMapper mapper = new ObjectMapper();
-
-        String folder = "questions";
-        Path folderPath = Paths.get(folder);
+    @Override
+    public void run(ApplicationArguments args) {
+        System.out.println("Loading questions from JSON files in the questions directory.");
+        Path folderPath = Paths.get("questions");
 
         try {
             if(!Files.exists(folderPath) || !Files.isDirectory(folderPath)) {
@@ -44,8 +47,6 @@ public class ImportQuestions {
             }
         } catch (Exception exception) {
             throw new IllegalStateException("Could not import questions", exception);
-        } finally {
-            context.close();
         }
 
         System.out.println("Completed importing the questions.");
