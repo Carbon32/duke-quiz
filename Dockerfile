@@ -1,12 +1,9 @@
-FROM eclipse-temurin:25-jdk AS build
+FROM maven:3.10.2-eclipse-temurin-25 AS build
 WORKDIR /workspace
 
-COPY mvnw pom.xml ./
-COPY .mvn .mvn
-RUN chmod +x mvnw
-
+COPY pom.xml ./
 COPY src ./src
-RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -DskipTests package
+RUN --mount=type=cache,target=/root/.m2 mvn -B -DskipTests package
 
 FROM eclipse-temurin:25-jre
 WORKDIR /app
