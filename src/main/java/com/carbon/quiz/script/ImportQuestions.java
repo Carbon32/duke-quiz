@@ -30,23 +30,24 @@ public class ImportQuestions {
         String folder = "questions";
         Path folderPath = Paths.get(folder);
 
-        if(!Files.exists(folderPath) || !Files.isDirectory(folderPath)) {
-            System.out.println("Directory not found.");
-            context.close();
-            return;
-        }
+        try {
+            if(!Files.exists(folderPath) || !Files.isDirectory(folderPath)) {
+                throw new IllegalStateException("Questions directory not found: " + folderPath.toAbsolutePath());
+            }
 
-        System.out.println("Scanning the directory...");
+            System.out.println("Scanning the directory...");
 
-        try (Stream<Path> paths = Files.walk(folderPath, 1)) {
-            paths.filter(Files::isRegularFile)
-            .filter(path -> path.toString().endsWith(".json"))
-            .forEach(filePath -> processSingleFile(filePath, questionRepository, mapper));
+            try (Stream<Path> paths = Files.walk(folderPath, 1)) {
+                paths.filter(Files::isRegularFile)
+                .filter(path -> path.toString().endsWith(".json"))
+                .forEach(filePath -> processSingleFile(filePath, questionRepository, mapper));
+            }
         } catch (Exception exception) {
-            System.out.println("Error occured while reading files from the directory: " + exception.getMessage());
+            throw new IllegalStateException("Could not import questions", exception);
+        } finally {
+            context.close();
         }
 
-        context.close();
         System.out.println("Completed importing the questions.");
     }
 
@@ -76,8 +77,7 @@ public class ImportQuestions {
 
             System.out.println("Imported " + importedCount + " (skipped: " + skippedCount + ")" + " questions from " + fileName);
         } catch (Exception exception) {
-            System.out.println("Failed to process " + fileName);
-            System.out.println("Error: " + exception.getMessage());
+            throw new IllegalStateException("Failed to process " + fileName, exception);
         }
     }
 }
